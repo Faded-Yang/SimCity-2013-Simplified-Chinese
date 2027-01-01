@@ -1,0 +1,15 @@
+{
+  "name": "SimCity 2013 Simplified Chinese",
+  "version": "1.0.0",
+  "locale": "zh-tw",
+  "original_sha256": "243b3ffc59a4d8eca448b383c702a0c5618fd7f23a204805946f48d7af8f2996",
+  "original_bytes": 91667606,
+  "package_filename": "000_SimpChinese.package",
+  "package_sha256": "4a3f1246cf741593fa757e442853cf69abdc82c247ca879ee9de2730dbb4aa19",
+  "package_bytes": 1380173,
+  "install_dir_relative": "SimCityData\\Locale\\zh-tw",
+  "tables": 362,
+  "strings": 23099,
+  "changed": 17927,
+  "extra_translation_rows": 616
+}

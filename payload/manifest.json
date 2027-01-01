@@ -1,0 +1,28 @@
+{
+  "package_filename": "000_SimpChinese.package",
+  "package_bytes": 1380173,
+  "package_sha256": "4a3f1246cf741593fa757e442853cf69abdc82c247ca879ee9de2730dbb4aa19",
+  "encoding": "base64; concatenate parts sorted by filename, strip whitespace, decode",
+  "parts": [
+    {
+      "name": "000_SimpChinese.package.b64.part-00",
+      "chars": 460058,
+      "sha256": "4d9205acae197b4a9e249bc3735bc26303dafaa931197c1781410aeb09bb7533"
+    },
+    {
+      "name": "000_SimpChinese.package.b64.part-01",
+      "chars": 460058,
+      "sha256": "fa15b3eb5815620062bb6dce4afd320f341208828614dbed567951e7f3dd3010"
+    },
+    {
+      "name": "000_SimpChinese.package.b64.part-02",
+      "chars": 460058,
+      "sha256": "3bffcc10d7dbd12529cf50efb5e88d3128712d143ab2d148e32364d665fa9b47"
+    },
+    {
+      "name": "000_SimpChinese.package.b64.part-03",
+      "chars": 460058,
+      "sha256": "805b53157bb97ee6962337e7e92a20332737b8c5550b7787a2bcf40d7e5e8231"
+    }
+  ]
+}
