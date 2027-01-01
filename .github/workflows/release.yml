@@ -1,0 +1,75 @@
+name: publish release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/release.yml'
+      - 'installer/**'
+      - 'payload/**'
+      - 'docs/RELEASE-v1.0.0.md'
+      - 'CHANGELOG.md'
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decode and verify overlay package
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat payload/000_SimpChinese.package.b64.part-* | tr -d '\r\n' | base64 -d > 000_SimpChinese.package
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          info = json.loads(pathlib.Path('installer/patch-info.json').read_text(encoding='utf-8'))
+          data = pathlib.Path('000_SimpChinese.package').read_bytes()
+          got = hashlib.sha256(data).hexdigest()
+          assert len(data) == info['package_bytes'], (len(data), info['package_bytes'])
+          assert got == info['package_sha256'].lower(), (got, info['package_sha256'])
+          print(f"verified {len(data)} bytes sha256={got}")
+          PY
+
+      - name: Build release archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="v1.0.0"
+          NAME="SimCity-2013-Simplified-Chinese-${VERSION}"
+          rm -rf "dist/${NAME}" "dist/${NAME}.zip"
+          mkdir -p "dist/${NAME}"
+          cp 000_SimpChinese.package "dist/${NAME}/"
+          cp installer/PatchTool.ps1 installer/Install.cmd installer/Uninstall.cmd installer/patch-info.json "dist/${NAME}/"
+          cp README.md LICENSE CHANGELOG.md "dist/${NAME}/"
+          cp docs/TRANSLATION-NOTES.md "dist/${NAME}/TRANSLATION-NOTES.md"
+          (cd dist && zip -r -9 "${NAME}.zip" "${NAME}")
+          cp 000_SimpChinese.package dist/000_SimpChinese.package
+          (cd dist && sha256sum 000_SimpChinese.package "${NAME}.zip" > SHA256SUMS.txt)
+          ls -lh dist
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          NAME="SimCity-2013-Simplified-Chinese-v1.0.0"
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 "dist/${NAME}.zip" dist/000_SimpChinese.package dist/SHA256SUMS.txt --clobber
+          else
+            gh release create v1.0.0 \
+              "dist/${NAME}.zip" \
+              dist/000_SimpChinese.package \
+              dist/SHA256SUMS.txt \
+              --title "v1.0.0 - SimCity (2013) 简体中文补丁" \
+              --notes-file docs/RELEASE-v1.0.0.md \
+              --latest
+          fi
